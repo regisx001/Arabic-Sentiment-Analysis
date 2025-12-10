@@ -1,0 +1,1131 @@
+% !TEX program = xelatex % (can also use "lualatex") 
+\documentclass[12pt,a4paper]{article}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\usepackage{setspace}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{float}
+
+% Configuration des polices et langues
+\setmainlanguage{english}
+\setotherlanguage{arabic}
+\newfontfamily\arabicfont[Script=Arabic, Scale=1.2]{Amiri}
+\setmainfont{Times New Roman}
+
+% Configuration de la page
+\geometry{left=3cm, right=2.5cm, top=2.5cm, bottom=2.5cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1em}
+\onehalfspacing
+
+% Configuration des en-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Rapport d'Analyse de Sentiments Arabe}
+\fancyhead[R]{\small \thepage/\pageref{LastPage}}
+\fancyfoot[C]{\small \copyright 2025 - Projet Arabic Sentiment Analysis}
+
+% Configuration des titres
+\titleformat{\section}
+{\Large\bfseries\centering}
+{\thesection.}
+{1em}
+{}
+\titleformat{\subsection}
+{\large\bfseries}
+{\thesubsection.}
+{1em}
+{}
+\titleformat{\subsubsection}
+{\normalsize\bfseries}
+{\thesubsubsection.}
+{1em}
+{}
+
+% Configuration des listings
+\lstset{
+     basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    tabsize=4,
+    captionpos=b,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate=
+        {لا}{{\char"0644\char"0627}}2
+        {نعم}{{\char"0646\char"0639\char"0645}}3
+        {بعد}{{\char"0628\char"0639\char"062F}}3
+        {قبل}{{\char"0642\char"0628\char"0644}}3
+        {عند}{{\char"0639\char"0646\char"062F}}3
+        {حتى}{{\char"062D\char"062A\char"0649}}3
+        {الذي}{{\char"0627\char"0644\char"0630\char"064A}}4
+        {التي}{{\char"0627\char"0644\char"062A\char"064A}}4
+        {ذلك}{{\char"0630\char"0644\char"0643}}3
+        {تلك}{{\char"062A\char"0644\char"0643}}3
+        {ليس}{{\char"0644\char"064A\char"0633}}3
+        {و}{{\char"0648}}1
+        {ف}{{\char"0641}}1
+        {ثم}{{\char"062B\char"0645}}2
+        {من}{{\char"0645\char"0646}}2
+        {إلى}{{\char"0625\char"0644\char"0649}}3
+        {على}{{\char"0639\char"0644\char"0649}}3
+        {في}{{\char"0641\char"064A}}2
+        {هذا}{{\char"0647\char"0630\char"0627}}3
+        {هذه}{{\char"0647\char"0630\char"0647}}3
+        {كان}{{\char"0643\char"0627\char"0646}}3
+        {كانت}{{\char"0643\char"0627\char"0646\char"062A}}4
+        {أنا}{{\char"0623\char"0646\char"0627}}3
+        {هو}{{\char"0647\char"0648}}2
+        {هي}{{\char"0647\char"064A}}2
+        {ما}{{\char"0645\char"0627}}2
+        {لم}{{\char"0644\char"0645}}2
+        {لن}{{\char"0644\char"0646}}2
+        {كل}{{\char"0643\char"0644}}2
+        {قد}{{\char"0642\char"062F}}2
+        {مع}{{\char"0645\char"0639}}2
+        {أن}{{\char"0623\char"0646}}2
+        {إن}{{\char"0625\char"0646}}2
+        {لكن}{{\char"0644\char"0643\char"0646}}3
+        {كما}{{\char"0643\char"0645\char"0627}}3
+        {لأن}{{\char"0644\char"0623\char"0646}}3
+        {او}{{\char"0627\char"0648}}2
+        {أي}{{\char"0623\char"064A}}2
+        {بها}{{\char"0628\char"0647\char"0627}}3
+        {به}{{\char"0628\char"0647}}2
+        {بهم}{{\char"0628\char"0647\char"0645}}3
+        {فيه}{{\char"0641\char"064A\char"0647}}3
+        {فيها}{{\char"0641\char"064A\char"0647\char"0627}}4
+        {منها}{{\char"0645\char"0646\char"0647\char"0627}}4
+        {منه}{{\char"0645\char"0646\char"0647}}3
+        {لها}{{\char"0644\char"0647\char"0627}}3
+        {له}{{\char"0644\char"0647}}2
+        {لهم}{{\char"0644\char"0647\char"0645}}3
+        {بل}{{\char"0628\char"0644}}2
+        {غير}{{\char"063A\char"064A\char"0631}}3
+        {سوى}{{\char"0633\char"0648\char"0649}}3
+        {إلا}{{\char"0625\char"0644\char"0627}}3
+        {ليست}{{\char"0644\char"064A\char"0633\char"062A}}4
+        {كانوا}{{\char"0643\char"0627\char"0646\char"0648\char"0627}}5
+        {يكون}{{\char"064A\char"0643\char"0648\char"0646}}4
+        {تكون}{{\char"062A\char"0643\char"0648\char"0646}}4
+        {هل}{{\char"0647\char"0644}}2
+        {كيف}{{\char"0643\char"064A\char{0641}}}3
+        {متى}{{\char"0645\char"062A\char{0649}}}3
+        {أين}{{\char"0623\char"064A\char{0646}}}3
+        {لماذا}{{\char"0644\char"0645\char"0627\char"0630\char"0627}}5
+        {ماذا}{{\char"0645\char"0627\char"0630\char"0627}}4,
+         % === French/English accents ===
+        {á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ç}{{\c c}}1
+        {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+        {î}{{\^i}}1 {ï}{{\"i}}1 {ô}{{\^o}}1 {ù}{{\`u}}1
+        {û}{{\^u}}1 {ü}{{\"u}}1 {ÿ}{{\"y}}1
+        % === Arabic letters ===
+        {أ}{{أ}}1 {إ}{{إ}}1 {آ}{{آ}}1 {ى}{{ى}}1 {ؤ}{{ؤ}}1
+        {ئ}{{ئ}}1,
+    showstringspaces=false
+}
+
+% Configuration des tcolorbox
+\tcbset{
+    colback=gray!10,
+    colframe=gray!50,
+    arc=3pt,
+    boxrule=1pt,
+    left=6pt,
+    right=6pt,
+    top=6pt,
+    bottom=6pt
+}
+
+\begin{document}
+
+% Page de titre
+\begin{titlepage}
+    \centering
+    
+    % Logo université (optionnel)
+    % \includegraphics[width=0.3\textwidth]{logo.png}\par\vspace{1cm}
+    
+\begin{figure}[ht]
+    \begin{minipage}{0.45\textwidth}
+        \includegraphics[width=\linewidth]{fstt_logo.png} % Left logo
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \includegraphics[width=\linewidth]{master_logo.png} % Right logo
+    \end{minipage}
+\end{figure}
+
+    \vspace{0.5cm}
+
+    {\Large\bfseries Implémentation d'Algorithmes d'Apprentissage Automatique pour l'Analyse\par}
+    {\Large\bfseries  de Sentiments en Arabe avec des Caractéristiques N-Grammes\par}
+    {\Large \par}
+    
+    \vspace{1.5cm}
+    
+    \begin{tcolorbox}[width=0.8\textwidth, center]
+        \centering
+        \textbf{Auteurs :}\par
+        EL GHARIB Mahmoud \\ EL ATTARI Taki eddine \\ ZARQI Ezzoubir\par
+        \vspace{0.5cm}
+        \textbf{Institution :}\par
+        Faculté des Sciences et Techniques de Tanger - Université Abdelmalek Essaâdi - Departement Informatique\par
+        \vspace{0.5cm}
+        \textbf{Programme :}\par
+        MST : Intelligence Artificielle et Sciences de Données
+\par
+        \vspace{0.5cm}
+        \textbf{Encadrant(s) :}\par
+        PR. M'hamed AIT KBIR\par
+        \vspace{0.5cm}
+        \textbf{Date :}\par
+        04 Décembre 2025
+    \end{tcolorbox}
+    
+    \vfill
+    
+    % Résumé en arabe
+    % \begin{minipage}{0.9\textwidth}
+    %     \begin{otherlanguage}{arabic}
+    %     \centering
+    %     \textbf{ملخص}\par
+    %     \smallskip
+    %     يركز هذا المشروع على تحليل المشاعر للنصوص العربية، بهدف تصنيف التغريدات والآراء تلقائياً إلى مشاعر إيجابية أو سلبية. ننفذ ونقارن عدة خوارزميات تعلم آلي - بايز البسيط (متعدد الحدود ومتمم)، آدا بوست، وطرق المجموعات (التصويت، التكديس) - باستخدام ميزات إن-جرام (كلمات وأحرف) مستخرجة عبر TF-IDF.
+    %     \end{otherlanguage}
+    % \end{minipage}
+    
+    \vspace{1cm}
+    
+    \textbf{Mots-clés :} Analyse de sentiments, Arabe, N-grammes, Naïve Bayes, AdaBoost, TF-IDF, NLP, Apprentissage automatique
+    
+    \vfill
+\end{titlepage}
+
+% Table des matières
+\tableofcontents
+\clearpage
+
+% Liste des figures
+\listoffigures
+\clearpage
+
+% Liste des tableaux
+\listoftables
+\clearpage
+
+% Section 1: Résumé
+\section{Résumé (Abstract)}
+
+Ce projet porte sur l'analyse de sentiments pour des textes en langue arabe, avec pour objectif de classifier automatiquement des tweets et avis en sentiments positifs ou négatifs. Nous implémentons et comparons plusieurs algorithmes d'apprentissage automatique — Naïve Bayes (Multinomial et Complement), AdaBoost, et des méthodes d'ensemble (Voting, Stacking) — en utilisant des caractéristiques N-grammes (mots et caractères) extraites via TF-IDF.
+
+Notre pipeline intègre un prétraitement spécifique à l'arabe incluant la suppression des diacritiques (tashkeel), la normalisation des variantes orthographiques (أ/إ/آ→ا, ة→ه), et le filtrage de stopwords enrichis. Les expérimentations sont menées sur un corpus Twitter arabe de 2000 documents annotés (1000 positifs, 1000 négatifs).
+
+Les résultats démontrent que le modèle \textbf{Multinomial Naïve Bayes optimisé} avec des N-grammes hybrides (mots + caractères) atteint une performance de \textbf{F1-Score = 89.5\%}, surpassant AdaBoost (86.0\%) et les modèles de base. La comparaison entre NLTK et scikit-learn montre des performances similaires (~86-87\% F1) avec un avantage de vitesse pour scikit-learn (7× plus rapide). Les méthodes d'ensemble MLxtend (Soft Voting) égalent ou dépassent légèrement les modèles individuels.
+
+\textbf{Mots-clés :} Analyse de sentiments, Arabe, N-grammes, Naïve Bayes, AdaBoost, TF-IDF, NLP, Apprentissage automatique
+
+% Section 2: Introduction
+\section{Introduction}
+
+\subsection{Contexte et Motivation}
+
+L'essor des réseaux sociaux et des plateformes numériques a généré une quantité massive de données textuelles exprimant des opinions, des émotions et des attitudes. L'analyse de sentiments (ou opinion mining) est devenue un domaine crucial du Traitement Automatique du Langage Naturel (TALN/NLP), permettant d'extraire automatiquement la polarité émotionnelle des textes.
+
+La langue arabe, parlée par plus de 400 millions de personnes et utilisée massivement sur les médias sociaux du Moyen-Orient et d'Afrique du Nord, présente des défis uniques pour le NLP :
+
+\begin{itemize}
+    \item \textbf{Richesse morphologique} : système de racines trilitères, dérivation complexe
+    \item \textbf{Variabilité orthographique} : diacritiques optionnels, formes multiples de lettres
+    \item \textbf{Diversité dialectale} : MSA (Modern Standard Arabic) vs dialectes régionaux
+    \item \textbf{Ressources limitées} : moins d'outils et de corpus annotés que pour l'anglais
+\end{itemize}
+
+\subsection{Définition du Problème}
+
+\textbf{Problématique :} Comment classifier automatiquement et avec précision des textes courts en arabe (tweets, avis) en sentiments positifs ou négatifs, en tenant compte des spécificités linguistiques de l'arabe ?
+
+\textbf{Formulation mathématique :} Étant donné un texte $d$ en arabe, prédire sa classe de sentiment $y \in \{positif, négatif\}$ :
+
+$$\hat{y} = \arg\max_{c \in \{pos, neg\}} P(c | d)$$
+
+\subsection{Importance de l'Analyse de Sentiments en Arabe}
+
+L'analyse de sentiments en arabe répond à des besoins concrets :
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \textbf{Domaine} & \textbf{Application} \\
+        \hline
+        \textbf{Marketing} & Analyse de la réputation de marque, feedback client \\
+        \hline
+        \textbf{Politique} & Veille d'opinion publique, prédiction électorale \\
+        \hline
+        \textbf{Finance} & Analyse de sentiment de marché, trading algorithmique \\
+        \hline
+        \textbf{Santé publique} & Détection de tendances épidémiologiques via réseaux sociaux \\
+        \hline
+        \textbf{Modération} & Filtrage de contenus haineux ou toxiques \\
+        \hline
+    \end{tabularx}
+    \caption{Applications de l'analyse de sentiments en arabe}
+\end{table}
+
+\subsection{Objectifs du Projet}
+
+\begin{enumerate}
+    \item \textbf{Construire un pipeline de prétraitement} adapté aux spécificités de l'arabe
+    \item \textbf{Implémenter et comparer} plusieurs algorithmes de classification (NB, AdaBoost, ensembles)
+    \item \textbf{Évaluer l'impact des N-grammes} (mots vs caractères, ordres différents)
+    \item \textbf{Réaliser des benchmarks} entre bibliothèques (NLTK vs scikit-learn vs MLxtend)
+    \item \textbf{Documenter les résultats} et proposer des recommandations
+\end{enumerate}
+
+\subsection{Organisation du Rapport}
+
+Ce rapport est structuré comme suit :
+\begin{itemize}
+    \item \textbf{Section 3} : Revue de la littérature sur l'analyse de sentiments et le NLP arabe
+    \item \textbf{Section 4} : Description détaillée des données utilisées
+    \item \textbf{Section 5} : Méthodologie (prétraitement, features, modèles)
+    \item \textbf{Section 6} : Détails d'implémentation et notebooks
+    \item \textbf{Section 7} : Résultats expérimentaux et analyses
+    \item \textbf{Section 8} : Discussion et interprétation
+    \item \textbf{Section 9} : Conclusion et travaux futurs
+\end{itemize}
+
+% Section 3: Revue de la Littérature
+\section{Revue de la Littérature}
+
+\subsection{Analyse de Sentiments : Fondements}
+
+L'analyse de sentiments vise à déterminer l'attitude, l'opinion ou l'émotion exprimée dans un texte. Trois approches principales existent :
+
+\begin{enumerate}
+    \item \textbf{Approche basée sur les lexiques} : Utilisation de dictionnaires de mots avec polarité associée
+    \item \textbf{Approche par apprentissage supervisé} : Classification avec modèles ML entraînés sur données annotées
+    \item \textbf{Approche par apprentissage profond} : Réseaux de neurones (CNN, LSTM, Transformers)
+\end{enumerate}
+
+Notre projet adopte l'\textbf{approche par apprentissage supervisé} avec des caractéristiques N-grammes.
+
+\subsection{Défis Spécifiques à la Langue Arabe}
+
+\subsubsection{Orthographe et Unicode}
+
+L'arabe présente des variations orthographiques significatives :
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|X|}
+        \hline
+        \textbf{Phénomène} & \textbf{Exemple} & \textbf{Normalisation} \\
+        \hline
+        Variantes de Alef & أ, إ, آ & → ا \\
+        \hline
+        Ta Marbuta vs Ha & ة & → ه \\
+        \hline
+        Alef Maqsura & ى & → ي \\
+        \hline
+        Hamza sur support & ؤ, ئ & → و, ي \\
+        \hline
+        Diacritiques (Tashkeel) & كَتَبَ & → كتب \\
+        \hline
+        Tatweel (Kashida) & كتـــاب & → كتاب \\
+        \hline
+    \end{tabularx}
+    \caption{Variations orthographiques en arabe}
+\end{table}
+
+\subsubsection{Morphologie}
+
+L'arabe utilise un système de \textbf{racines et patterns} :
+\begin{itemize}
+    \item Racine trilitère : \RL{ك-ت-ب} (écrire)
+    \item Dérivations : \RL{كتاب} (livre), \RL{كاتب} (écrivain), \RL{مكتبة} (bibliothèque), \RL{كتابة} (écriture)
+\end{itemize}
+
+Cette richesse morphologique augmente la variabilité du vocabulaire.
+
+\subsubsection{Dialectes}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|X|}
+        \hline
+        \textbf{Type} & \textbf{Caractéristiques} & \textbf{Exemple} \\
+        \hline
+        MSA (Arabe Standard Moderne) & Formel, médias, littérature & \RL{الكتاب جميل} \\
+        \hline
+        Dialecte Égyptien & Influence copte & \RL{الكتاب حلو أوي} \\
+        \hline
+        Dialecte Levantin & Syrie, Liban, Jordanie & \RL{الكتاب كتير حلو} \\
+        \hline
+        Dialecte Maghrébin & Afrique du Nord & \RL{الكتاب زوين بزاف} \\
+        \hline
+    \end{tabularx}
+    \caption{Dialectes arabes et leurs caractéristiques}
+\end{table}
+
+\subsection{Approches N-Grammes en NLP}
+
+Les N-grammes sont des séquences contiguës de N éléments :
+
+\begin{itemize}
+    \item \textbf{Unigrammes (n=1)} : mots individuels → \{\RL{رائع}, \RL{جميل}, \RL{سيء}\}
+    \item \textbf{Bigrammes (n=2)} : paires de mots → \{\RL{لن أعود}, \RL{جدا رائع}\}
+    \item \textbf{Trigrammes (n=3)} : triplets → \{\RL{لن أعود مرة}\}
+    \item \textbf{N-grammes de caractères} : séquences de caractères → \{\RL{را}, \RL{ائ}, \RL{ئع}\}
+\end{itemize}
+
+\textbf{Avantages des N-grammes de caractères pour l'arabe :}
+\begin{itemize}
+    \item Robustesse aux fautes d'orthographe
+    \item Capture des patterns morphologiques
+    \item Gestion des mots hors-vocabulaire (OOV)
+\end{itemize}
+
+\subsection{Algorithmes de Classification : NB vs AdaBoost}
+
+\subsubsection{Naïve Bayes}
+
+\textbf{Théorème de Bayes :}
+$$P(c|d) = \frac{P(d|c) \cdot P(c)}{P(d)}$$
+
+\textbf{Hypothèse naïve d'indépendance :}
+$$P(d|c) = \prod_{i=1}^{n} P(w_i|c)$$
+
+\textbf{Variantes :}
+\begin{itemize}
+    \item \textbf{MultinomialNB} : adapté aux comptages de mots (TF-IDF)
+    \item \textbf{ComplementNB} : utilise le complément des classes, meilleur pour données déséquilibrées
+\end{itemize}
+
+\subsubsection{AdaBoost}
+
+AdaBoost (Adaptive Boosting) combine plusieurs classifieurs faibles :
+
+$$H(x) = \text{sign}\left(\sum_{t=1}^{T} \alpha_t h_t(x)\right)$$
+
+où $h_t$ sont des classifieurs faibles (arbres de décision peu profonds) et $\alpha_t$ leurs poids.
+
+\textbf{Caractéristiques :}
+\begin{itemize}
+    \item Focus sur les exemples mal classifiés
+    \item Nécessite des features denses (réduction SVD recommandée)
+    \item Sensible au bruit
+\end{itemize}
+
+\subsection{Travaux Connexes}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|X|X|X|}
+        \hline
+        \textbf{Auteur(s)} & \textbf{Année} & \textbf{Approche} & \textbf{Dataset} & \textbf{Performance} \\
+        \hline
+        Abdulla et al. & 2013 & Corpus + Lexicon & Twitter arabe & ~80\% Acc \\
+        \hline
+        Duwairi et al. & 2014 & SVM + N-grammes & Tweets arabes & ~85\% F1 \\
+        \hline
+        Al-Moslmi et al. & 2017 & Survey complet & Multiple & Variable \\
+        \hline
+        Antoun et al. & 2020 & AraBERT (Transformer) & Multiple & ~90\%+ F1 \\
+        \hline
+    \end{tabularx}
+    \caption{Travaux connexes en analyse de sentiments arabe}
+\end{table}
+
+Notre projet s'inscrit dans la continuité de ces travaux en proposant une comparaison systématique de plusieurs algorithmes et bibliothèques.
+
+% Section 4: Description des Données
+\section{Description des Données}
+
+\subsection{Sources des Données}
+
+\subsubsection{Dataset Principal : Twitter Arabic Sentiment}
+
+\textbf{Source :} Dataset créé par Abdulla et Mahyoub (2013), disponible dans le dossier \texttt{data/}
+
+\textbf{Collecte :}
+\begin{itemize}
+    \item Crawler Twitter pour collecter des tweets en arabe
+    \item Annotation manuelle par deux experts natifs
+    \item Tie-breaker par un troisième annotateur en cas de désaccord
+\end{itemize}
+
+\textbf{Contenu :}
+\begin{itemize}
+    \item Topics variés : politique, arts, actualités
+    \item Mélange de MSA et dialecte jordanien
+    \item Fichiers texte individuels dans \texttt{data/Positive/} et \texttt{data/Negative/}
+\end{itemize}
+
+\subsection{Statistiques du Dataset}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Statistique} & \textbf{Valeur} \\
+        \hline
+        Nombre total d'avis & 2000 \\
+        \hline
+        Avis positifs & 1000 (50\%) \\
+        \hline
+        Avis négatifs & 1000 (50\%) \\
+        \hline
+        Mots moyens (positifs) & 7.19 \\
+        \hline
+        Mots moyens (négatifs) & 9.97 \\
+        \hline
+        Caractères moyens (positifs) & 40.04 \\
+        \hline
+        Caractères moyens (négatifs) & 59.02 \\
+        \hline
+        Distribution & Équilibrée (50/50) \\
+        \hline
+        Langue & MSA + Dialecte jordanien \\
+        \hline
+    \end{tabular}
+    \caption{Statistiques du dataset}
+\end{table}
+
+\subsection{Analyse Exploratoire}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{outputs/label_distribution.png}
+    \caption{Distribution équilibrée des classes positive/négative}
+    \label{fig:label_dist}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{outputs/text_length_distribution.png}
+    \caption{Les avis négatifs tendent à être plus longs que les positifs}
+    \label{fig:length_dist}
+\end{figure}
+
+\subsubsection{Exemples de Données}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|X|X|l|}
+        \hline
+        \textbf{Texte Original} & \textbf{Texte Nettoyé} & \textbf{Label} \\
+        \hline
+        \RL{هَذَا الفِيلمُ رائِعٌ جِدّاً وأَنصَحُ الجَميعَ بِمُشاهَدَتِهِ!} & \RL{الفيلم رايع جدا وانصح الجميع بمشاهدته} & Positif \\
+        \hline
+        \RL{خدمة سيئة جدا ولن أعود مرة أخرى للأسف} & \RL{خدمه سييه جدا لن اعود مره اخري للاسف} & Négatif \\
+        \hline
+    \end{tabularx}
+    \caption{Exemples de données avant/après prétraitement}
+\end{table}
+
+% Section 5: Méthodologie
+\section{Méthodologie}
+
+\subsection{Pipeline de Prétraitement Arabe}
+
+Le prétraitement est crucial pour le NLP arabe. Notre pipeline comprend 6 étapes :
+
+\begin{center}
+    Texte Brut → [1] Minuscules → [2] Diacritiques → [3] Tatweel → [4] Normalisation → [5] Nettoyage → [6] Stopwords → Texte Propre
+\end{center}
+
+\subsubsection{Code Complet de Normalisation}
+
+\begin{lstlisting}[language=Python, caption=Fonction de normalisation arabe]
+def normalize_text(text: str) -> str:
+    """Normalise le texte arabe pour le traitement NLP."""
+    # 1. Minuscules
+    text = str(text).lower()
+    
+    # 2. Suppression des diacritiques
+    arabic_diacritics = re.compile(r"[\u0617-\u061A\u064B-\u0652]")
+    text = arabic_diacritics.sub("", text)
+    
+    # 3. Suppression du tatweel
+    text = re.sub(r"ـ", "", text)
+    
+    # 4. Normalisation des lettres
+    letter_map = {"أ":"ا", "إ":"ا", "آ":"ا", "ى":"ي", "ؤ":"و", "ئ":"ي", "ة":"ه"}
+    for src, dst in letter_map.items():
+        text = text.replace(src, dst)
+    
+    # 5. Nettoyage
+    text = re.sub(r"https?://\S+", " ", text)  # URLs
+    text = re.sub(r"[^\w\s]", " ", text)       # Ponctuation
+    text = re.sub(r"\d+", " ", text)           # Chiffres
+    
+    # 6. Filtrage stopwords
+    tokens = [tok for tok in text.split() if tok not in stopwords]
+    return " ".join(tokens)
+\end{lstlisting}
+
+\subsubsection{Stopwords Arabes}
+
+\begin{lstlisting}[language=Python, caption=Listes de stopwords arabes]
+# Liste de base (27 mots)
+stopwords_base = {
+    "من", "إلى", "على", "عن", "في", "هذا", "هذه", "كان", "كانت",
+    "هناك", "أنا", "هو", "هي", "الى", "ما", "لم", "لن", "كل", "قد",
+    "مع", "أن", "إن", "لكن", "كما", "لأن", "او", "أي"
+}
+
+# Liste enrichie (70+ mots) pour le notebook avancé
+stopwords_enriched = stopwords_base | {
+    "لا", "نعم", "بعد", "قبل", "عند", "حتى", 
+    "الذي", "التي", "اللذان", "اللتان", "الذين", "اللاتي",
+    "ذلك", "تلك", "هؤلاء", "أولئك",
+    "بها", "به", "بهم", "فيه", "فيها", "منها", "منه",
+    "لها", "له", "لهم", "بل", "غير", "سوى", "إلا",
+    "ليس", "ليست", "كانوا", "يكون", "تكون",
+    "هل", "كيف", "متى", "أين", "لماذا", "ماذا", "و", "ف", "ثم"
+}
+\end{lstlisting}
+
+\subsection{Extraction des Caractéristiques (N-Grammes)}
+
+\subsubsection{Vectorisation TF-IDF}
+
+\textbf{TF-IDF (Term Frequency - Inverse Document Frequency) :}
+
+$$\text{TF-IDF}(t,d) = \text{TF}(t,d) \times \text{IDF}(t)$$
+
+où :
+\begin{itemize}
+    \item $\text{TF}(t,d)$ = fréquence du terme $t$ dans le document $d$
+    \item $\text{IDF}(t) = \log\frac{N}{df(t)}$ avec $N$ = nombre total de documents
+\end{itemize}
+
+\subsubsection{Configuration des N-Grammes}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|l|l|X|}
+        \hline
+        \textbf{Type} & \textbf{ngram\_range} & \textbf{max\_features} & \textbf{Utilisation} \\
+        \hline
+        Mots (baseline) & (1, 2) & 7000 & Benchmarks \\
+        \hline
+        Mots (avancé) & (1, 2) & 8000-16000 & Notebook principal \\
+        \hline
+        Caractères & (3, 5) & 12000-20000 & Notebook avancé \\
+        \hline
+        Hybride & mots + chars & 25000+ & Meilleure performance \\
+        \hline
+    \end{tabularx}
+    \caption{Configurations des N-grammes}
+\end{table}
+
+\subsection{Modèles Implémentés}
+
+\subsubsection{Naïve Bayes}
+
+\begin{lstlisting}[language=Python, caption=Configuration Naïve Bayes]
+from sklearn.naive_bayes import MultinomialNB, ComplementNB
+
+# Multinomial NB
+nb_model = MultinomialNB(alpha=0.5)  # Lissage de Laplace
+
+# Complement NB (meilleur pour texte)
+cnb_model = ComplementNB(alpha=0.5)
+\end{lstlisting}
+
+\subsubsection{AdaBoost avec Réduction Dimensionnelle}
+
+\begin{lstlisting}[language=Python, caption=Configuration AdaBoost]
+from sklearn.ensemble import AdaBoostClassifier
+from sklearn.pipeline import Pipeline
+
+ada_pipeline = Pipeline([
+    ("tfidf", TfidfVectorizer(ngram_range=(1, 2), max_features=7000)),
+    ("svd", TruncatedSVD(n_components=200, random_state=42)),
+    ("scale", StandardScaler(with_mean=False)),
+    ("ada", AdaBoostClassifier(
+        estimator=DecisionTreeClassifier(max_depth=2),
+        n_estimators=100,
+        learning_rate=0.7,
+        random_state=42
+    ))
+])
+\end{lstlisting}
+
+\subsection{Métriques d'Évaluation}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|X|}
+        \hline
+        \textbf{Métrique} & \textbf{Formule} & \textbf{Interprétation} \\
+        \hline
+        \textbf{Accuracy} & $\frac{TP+TN}{TP+TN+FP+FN}$ & Proportion de prédictions correctes \\
+        \hline
+        \textbf{Precision} & $\frac{TP}{TP+FP}$ & Parmi les prédits positifs, combien sont vrais \\
+        \hline
+        \textbf{Recall} & $\frac{TP}{TP+FN}$ & Parmi les vrais positifs, combien sont détectés \\
+        \hline
+        \textbf{F1-Score} & $2 \times \frac{P \times R}{P + R}$ & Moyenne harmonique de Precision et Recall \\
+        \hline
+    \end{tabularx}
+    \caption{Métriques d'évaluation utilisées}
+\end{table}
+
+% Section 6: Implémentation et Expérimentations
+\section{Implémentation et Expérimentations}
+
+\subsection{Notebook Principal : arabic\_sentiment\_advanced.ipynb}
+
+\subsubsection{Structure du Notebook}
+
+\begin{verbatim}
+arabic_sentiment_advanced.ipynb
+│
+├── 1. Chargement et préparation des données
+│   ├── Gestion des encodages (UTF-8, Windows-1256, etc.)
+│   └── Prétraitement avec stopwords enrichis (70+ mots)
+│
+├── 2. Pipelines avancés avec N-grammes hybrides
+│   ├── FeatureUnion : mots (1-2) + caractères (3-5)
+│   └── Validation croisée stratifiée 5-fold
+│
+├── 3. Construction des modèles optimisés
+│   ├── MultinomialNB (alpha=0.01)
+│   └── AdaBoost (250 estimateurs, profondeur=3)
+│
+├── 4. Évaluation finale sur le jeu de test
+│   ├── Rapports de classification détaillés
+│   └── Matrices de confusion
+│
+└── 5. Résultats et conclusions
+\end{verbatim}
+
+\subsection{Benchmarks Comparatifs}
+
+\subsubsection{Benchmark : NLTK vs Scikit-learn}
+
+\textbf{Fichier :} \texttt{Benchmark/naif\_bays\_nltk.ipynb}
+
+\textbf{Objectif :} Comparer le NaiveBayesClassifier de NLTK avec ComplementNB de scikit-learn
+
+\textbf{Code NLTK :}
+\begin{lstlisting}[language=Python, caption=Naïve Bayes avec NLTK]
+import nltk
+from nltk.classify import NaiveBayesClassifier
+
+def extract_features_ngram(text, n_range=(1, 3)):
+    words = text.split()
+    features = {}
+    for n in range(n_range[0], n_range[1] + 1):
+        for i in range(len(words) - n + 1):
+            ngram = " ".join(words[i:i+n])
+            features[ngram] = True
+    return features
+
+nltk_data = [(extract_features_ngram(text), label) for text, label in data]
+classifier = NaiveBayesClassifier.train(train_data)
+\end{lstlisting}
+
+% Section 7: Résultats et Analyse
+\section{Résultats et Analyse}
+
+\subsection{Performance du Notebook Principal}
+
+\subsubsection{Résultats de la Validation Croisée (5-fold)}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Modèle} & \textbf{F1-Score} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} \\
+        \hline
+        \textbf{MultinomialNB (hybride)} & \textbf{0.895} & \textbf{0.895} & \textbf{0.895} & \textbf{0.895} \\
+        \hline
+        AdaBoost (hybride) & 0.860 & 0.860 & 0.862 & 0.860 \\
+        \hline
+    \end{tabular}
+    \caption{Performance en validation croisée 5-fold}
+\end{table}
+
+\subsubsection{Résultats sur le Jeu de Test}
+
+\begin{verbatim}
+============================================================
+MultinomialNB (optimisé) - Rapport de classification détaillé
+============================================================
+              precision    recall  f1-score   support
+
+    Négatif     0.8964    0.8950    0.8957       200
+    Positif     0.8936    0.8950    0.8943       200
+
+   accuracy                         0.8950       400
+  macro avg     0.8950    0.8950    0.8950       400
+weighted avg    0.8950    0.8950    0.8950       400
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{outputs/confusion_matrix_nb.png}
+    \caption{Matrice de confusion du modèle Multinomial NB optimisé}
+    \label{fig:conf_nb}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{outputs/cv_comparison.png}
+    \caption{Comparaison F1 et métriques en validation croisée 5-fold}
+    \label{fig:cv_comp}
+\end{figure}
+
+\subsection{Benchmark NLTK vs Scikit-learn}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|c|}
+        \hline
+        \textbf{Métrique} & \textbf{NLTK} & \textbf{Scikit-learn} \\
+        \hline
+        Accuracy & 86.64\% & 85.98\% \\
+        \hline
+        Precision (global) & 82.88\% & 86.14\% \\
+        \hline
+        Recall (global) & 92.31\% & 85.98\% \\
+        \hline
+        F1-Score (global) & 87.34\% & 85.96\% \\
+        \hline
+        Temps entraînement & ~0.36 secondes & ~0.05 secondes \\
+        \hline
+    \end{tabular}
+    \caption{Benchmark NLTK vs Scikit-learn}
+\end{table}
+
+\subsection{Benchmark Scikit-learn vs MLxtend}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|c|c|c|c|c|}
+        \hline
+        \textbf{Modèle} & \textbf{Bibliothèque} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Temps Train} \\
+        \hline
+        Hard Voting & mlxtend & 0.8581 & 0.8606 & 0.8581 & 0.8579 & 0.080s \\
+        \hline
+        Soft Voting & mlxtend & 0.8548 & 0.8550 & 0.8548 & 0.8547 & 0.080s \\
+        \hline
+        Stacking (LR meta) & mlxtend & 0.8548 & 0.8554 & 0.8548 & 0.8547 & 0.050s \\
+        \hline
+        Logistic Regression & sklearn & 0.8514 & 0.8543 & 0.8514 & 0.8511 & 0.007s \\
+        \hline
+        Stacking (RF meta) & mlxtend & 0.8431 & 0.8443 & 0.8431 & 0.8429 & 0.108s \\
+        \hline
+        Multinomial NB & sklearn & 0.8297 & 0.8357 & 0.8297 & 0.8289 & 0.002s \\
+        \hline
+        AdaBoost & sklearn & 0.8047 & 0.8162 & 0.8047 & 0.8029 & 5.653s \\
+        \hline
+        Random Forest & sklearn & 0.7980 & 0.8119 & 0.7980 & 0.7958 & 0.135s \\
+        \hline
+        CART & sklearn & 0.7629 & 0.7918 & 0.7629 & 0.7570 & 0.047s \\
+        \hline
+    \end{tabular}
+    \caption{Comparaison des performances des modèles d'apprentissage automatique}
+\end{table}
+    \caption{Benchmark complet Scikit-learn vs MLxtend}
+\end{table}
+
+\newpage
+
+% Section 8: Discussion
+\section{Discussion}
+
+\subsection{Interprétation des Résultats}
+
+\subsubsection{Performance Globale}
+
+Les expérimentations démontrent que :
+
+\begin{enumerate}
+    \item \textbf{Naïve Bayes} reste le modèle le plus performant pour la classification de texte arabe avec des N-grammes, atteignant jusqu'à \textbf{89.5\% de F1-Score} avec la configuration optimisée.
+    \item Les \textbf{N-grammes hybrides} (mots + caractères) apportent un gain significatif de \textbf{+5-7\%} par rapport aux N-grammes de mots seuls.
+    \item \textbf{AdaBoost} nécessite une réduction dimensionnelle (SVD) pour fonctionner efficacement sur les données textuelles sparse.
+    \item Les méthodes d'\textbf{ensemble (MLxtend)} offrent des gains modestes (+1-2\%) au prix d'une complexité et d'un temps de calcul accrus.
+\end{enumerate}
+
+\subsubsection{Facteurs de Succès}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|c|X|}
+        \hline
+        \textbf{Facteur} & \textbf{Impact} & \textbf{Détail} \\
+        \hline
+        Prétraitement & ★★★★★ & Normalisation arabe cruciale \\
+        \hline
+        N-grammes de caractères & ★★★★ & Robustesse aux variantes \\
+        \hline
+        Stopwords enrichis & ★★★ & Réduction du bruit \\
+        \hline
+        Optimisation hyperparamètres & ★★★ & Gains incrémentaux \\
+        \hline
+        Méthodes d'ensemble & ★★ & Complexité vs performance \\
+        \hline
+    \end{tabularx}
+    \caption{Facteurs d'impact sur la performance}
+\end{table}
+
+\subsection{Défis Linguistiques Rencontrés}
+
+\subsubsection{Variabilité Orthographique}
+
+Malgré la normalisation, certaines variations persistent :
+\begin{itemize}
+    \item Translittération de mots étrangers
+    \item Orthographe phonétique dans les dialectes
+    \item Abréviations et argot internet
+\end{itemize}
+
+\subsubsection{Morphologie}
+
+Le système de racines arabes crée une dispersion du vocabulaire :
+\begin{itemize}
+    \item \RL{كتب، كتاب، كاتب، مكتوب، مكتبة...} partagent la même racine
+    \item L'absence de stemmer limite la généralisation
+\end{itemize}
+
+\subsection{Limitations}
+
+\begin{enumerate}
+    \item \textbf{Taille du dataset} : 2000 documents peuvent limiter la généralisation
+    \item \textbf{Dialectes limités} : Principalement MSA et jordanien
+    \item \textbf{Classification binaire} : Pas de classe neutre
+    \item \textbf{Contexte} : Les N-grammes ignorent le contexte global
+    \item \textbf{Sarcasme} : Difficile à détecter avec des features statistiques
+\end{enumerate}
+\newpage
+
+% Section 9: Conclusion et Perspectives
+\section{Conclusion et Perspectives}
+
+\subsection{Synthèse des Contributions}
+
+Ce projet a permis de :
+
+\begin{itemize}
+    \item[✅] \textbf{Construire un pipeline de prétraitement} arabe robuste et reproductible
+    \item[✅] \textbf{Démontrer l'efficacité} des N-grammes hybrides (mots + caractères) pour l'analyse de sentiments arabe
+    \item[✅] \textbf{Comparer systématiquement} plusieurs algorithmes (NB, AdaBoost) et bibliothèques (NLTK, scikit-learn, MLxtend)
+    \item[✅] \textbf{Atteindre 89.5\% de F1-Score} avec Multinomial NB optimisé
+    \item[✅] \textbf{Documenter les défis} spécifiques à la langue arabe et les solutions apportées
+\end{itemize}
+
+\subsection{Recommandations Pratiques}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \textbf{Cas d'Usage} & \textbf{Recommandation} \\
+        \hline
+        \textbf{Prototypage rapide} & NLTK NaiveBayesClassifier \\
+        \hline
+        \textbf{Production} & scikit-learn ComplementNB ou MultinomialNB \\
+        \hline
+        \textbf{Performance maximale} & N-grammes hybrides + GridSearchCV \\
+        \hline
+        \textbf{Interprétabilité} & NB avec analyse des log-probabilités \\
+        \hline
+        \textbf{Données déséquilibrées} & ComplementNB \\
+        \hline
+    \end{tabularx}
+    \caption{Recommandations pratiques}
+\end{table}
+
+\subsection{Travaux Futurs}
+
+\subsubsection{Court Terme}
+\begin{itemize}
+    \item Intégrer un \textbf{stemmer arabe} (ISRI, Farasa)
+    \item Tester les \textbf{N-grammes de caractères (2-6)}
+    \item Ajouter une \textbf{classe neutre} (classification ternaire)
+\end{itemize}
+
+\subsubsection{Moyen Terme}
+\begin{itemize}
+    \item Utiliser des \textbf{embeddings arabes} pré-entraînés (AraVec)
+    \item Implémenter \textbf{AraBERT} pour capturer le contexte
+    \item Étendre le dataset avec des dialectes variés
+\end{itemize}
+
+\subsubsection{Long Terme}
+\begin{itemize}
+    \item Déployer un \textbf{service web} d'analyse de sentiments
+    \item Intégrer l'\textbf{analyse d'aspects} (aspect-based sentiment analysis)
+    \item Développer des modèles \textbf{multilingues} (arabe + anglais)
+\end{itemize}
+\newpage
+
+% Section 10: Références
+\section{Références Bibliographiques}
+
+\begin{enumerate}
+    \item Abdulla, N. A., Mahyoub, N. A., Shehab, M., \& Al-Ayyoub, M. (2013). \textit{Arabic Sentiment Analysis: Corpus-based and Lexicon-based}. IEEE Conference on Applied Electrical Engineering and Computing Technologies (AEECT).
+    
+    \item Rennie, J. D. M., Shih, L., Teevan, J., \& Karger, D. R. (2003). \textit{Tackling the Poor Assumptions of Naive Bayes Text Classifiers}. International Conference on Machine Learning (ICML).
+    
+    \item Friedman, J., Hastie, T., \& Tibshirani, R. (2000). \textit{Additive logistic regression: a statistical view of boosting}. Annals of Statistics, 28(2), 337-407.
+    
+    \item Habash, N. (2010). \textit{Introduction to Arabic Natural Language Processing}. Morgan \& Claypool Publishers.
+    
+    \item Al-Moslmi, T., Omar, N., Abdullah, S., \& Albared, M. (2017). \textit{Approaches to Cross-Domain Sentiment Analysis: A Systematic Literature Review}. IEEE Access, 5, 16173-16192.
+    
+    \item Antoun, W., Baly, F., \& Hajj, H. (2020). \textit{AraBERT: Transformer-based Model for Arabic Language Understanding}. LREC 2020 Workshop on Open-Source Arabic Corpora and Processing Tools.
+    
+    \item Duwairi, R., Marji, R., Sha'ban, N., \& Rushaidat, S. (2014). \textit{Sentiment Analysis in Arabic Tweets}. International Conference on Information and Communication Systems (ICICS).
+    
+    \item \textit{Implementation of Machine Learning Algorithms in Arabic Sentiment Analysis Using N-Gram Features}. (Article de référence du projet).
+    
+     \newpage
+
+\end{enumerate}
+
+% Section 11: Annexes
+\section{Annexes}
+
+\subsection{Annexe A : Structure du Projet}
+
+\begin{verbatim}
+Arabic-Sentiment-Analysis/
+│
+├── arabic_sentiment_advanced.ipynb    # Notebook principal
+├── requirements.txt                   # Dépendances Python
+├── Readme.md                          # Documentation
+│
+├── data/
+│   ├── Positive/                      # 1000 fichiers positifs
+│   ├── Negative/                      # 1000 fichiers négatifs
+│   └── Data set Description.txt
+│
+├── Paper/
+│   └── Implementation of Machine Learning Algorithms
+│       in Arabic Sentiment Analysis.pdf
+│
+├── Benchmark/
+│   ├── naif_bays_nltk.ipynb
+│   ├── naif_bays_scikit-learn.ipynb
+│   └── Scikit-learn vs MLxtend.ipynb
+│
+└── outputs/                           # Figures et résultats
+\end{verbatim}
+
+\subsection{Annexe B : Instructions de Reproductibilité}
+
+\subsubsection{Prérequis}
+\begin{itemize}
+    \item Python 3.8+
+    \item pip (gestionnaire de paquets)
+\end{itemize}
+
+\subsubsection{Installation}
+\begin{verbatim}
+# 1. Cloner le repository
+git clone https://github.com/regisx001/Arabic-Sentiment-Analysis.git
+cd Arabic-Sentiment-Analysis
+
+# 2. Créer un environnement virtuel
+py -3 -m venv env
+.\env\Scripts\Activate
+
+# 3. Installer les dépendances
+pip install -r requirements.txt
+
+# 4. Lancer Jupyter
+jupyter notebook
+\end{verbatim}
+
+\subsection{Annexe C : Dépendances}
+
+\begin{verbatim}
+numpy>=1.24
+pandas>=2.0
+matplotlib>=3.7
+seaborn>=0.12
+scikit-learn>=1.3
+jupyter>=1.0
+nltk>=3.8
+mlxtend>=0.22
+\end{verbatim}
+
+\subsection{Annexe D : Exemples de Données}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|X|}
+        \hline
+        \# & \textbf{Texte Original} & \textbf{Texte Nettoyé} \\
+        \hline
+        1 & \RL{هذا المنتج رائع جدا وأنصح به بشدة} & \RL{المنتج رايع جدا وانصح بشده} \\
+        \hline
+        2 & \RL{الخدمة سيئة جدا ولن أعود مرة أخرى} & \RL{الخدمه سييه جدا لن اعود مره اخري} \\
+        \hline
+    \end{tabularx}
+    \caption{Exemples de données avant/après prétraitement}
+\end{table}
+
+\subsection{Annexe E : Glossaire}
+
+\begin{table}[H]
+    \centering
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \textbf{Terme} & \textbf{Définition} \\
+        \hline
+        \textbf{N-gramme} & Séquence contiguë de N éléments (mots ou caractères) \\
+        \hline
+        \textbf{TF-IDF} & Term Frequency-Inverse Document Frequency \\
+        \hline
+        \textbf{Tashkeel} & Diacritiques arabes (voyelles courtes, shadda, etc.) \\
+        \hline
+        \textbf{MSA} & Modern Standard Arabic, arabe littéraire moderne \\
+        \hline
+        \textbf{ComplementNB} & Variante de Naïve Bayes utilisant le complément des classes \\
+        \hline
+        \textbf{SVD} & Singular Value Decomposition, réduction dimensionnelle \\
+        \hline
+        \textbf{Stacking} & Méthode d'ensemble avec méta-classifieur \\
+        \hline
+    \end{tabularx}
+    \caption{Glossaire des termes techniques}
+\end{table}
+
+\vfill
+
+\begin{center}
+    \copyright 2025 - Projet Arabic Sentiment Analysis
+\end{center}
+
+\end{document}
